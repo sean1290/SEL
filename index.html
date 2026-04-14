@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>감정체크 · Fox Learning Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8F0;
+    --primary: #FF6B35;
+    --primary-light: #FFE8DF;
+    --secondary: #4ECDC4;
+    --secondary-light: #E0F7F5;
+    --accent: #FFD166;
+    --accent-light: #FFF5D6;
+    --purple: #A78BFA;
+    --purple-light: #EDE9FE;
+    --text: #1A1A2E;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-hover: 0 8px 32px rgba(0,0,0,0.14);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); min-height: 100vh; color: var(--text); overflow-x: hidden; }
+
+  .header { background: white; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .logo { font-family: 'Gaegu', cursive; font-size: 22px; font-weight: 700; color: var(--primary); }
+  .logo span { color: var(--text); }
+  .header-date { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+  .settings-btn { background: none; border: none; font-size: 22px; cursor: pointer; opacity: 0.6; transition: opacity 0.2s; }
+  .settings-btn:hover { opacity: 1; }
+
+  .progress-bar-wrap { height: 6px; background: var(--border); overflow: hidden; position: sticky; top: 64px; z-index: 99; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.4s cubic-bezier(.4,0,.2,1); }
+
+  .screen { display: none; min-height: calc(100vh - 70px); padding: 24px 20px 110px; animation: fadeUp 0.35s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+  /* LANDING */
+  .landing-hero { text-align: center; padding: 40px 0 32px; }
+  .hero-emoji { font-size: 80px; display: block; margin-bottom: 16px; animation: bounce 2s infinite; }
+  @keyframes bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+  .hero-title { font-family: 'Gaegu', cursive; font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+  .hero-sub { font-size: 15px; color: var(--text-muted); line-height: 1.6; }
+  .section-label { font-size: 13px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+
+  .name-dropdown-wrap { position: relative; margin-bottom: 28px; }
+  .name-dropdown-wrap::after { content: '▾'; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--purple); pointer-events: none; }
+  .name-select { width: 100%; padding: 16px 48px 16px 20px; border: 2.5px solid var(--border); border-radius: var(--radius); font-size: 17px; font-weight: 600; font-family: 'Noto Sans KR', sans-serif; background: white; color: var(--text); appearance: none; -webkit-appearance: none; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; box-shadow: var(--shadow); outline: none; }
+  .name-select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(167,139,250,0.2); }
+  .name-select.chosen { border-color: var(--purple); background: var(--purple-light); }
+
+  .session-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 32px 0; }
+  .session-card { background: white; border: 3px solid var(--border); border-radius: var(--radius); padding: 28px 16px; text-align: center; cursor: pointer; transition: all 0.22s ease; box-shadow: var(--shadow); }
+  .session-card.morning.selected, .session-card.morning:hover { border-color: var(--accent); background: var(--accent-light); transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+  .session-card.evening.selected, .session-card.evening:hover { border-color: var(--secondary); background: var(--secondary-light); transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+  .session-emoji { font-size: 44px; display: block; margin-bottom: 10px; }
+  .session-label { font-size: 18px; font-weight: 700; }
+  .session-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .btn { display: block; width: 100%; padding: 18px; border: none; border-radius: var(--radius); font-size: 17px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-family: 'Noto Sans KR', sans-serif; }
+  .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, #FF8C42 100%); color: white; box-shadow: 0 6px 20px rgba(255,107,53,0.35); }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-secondary { background: white; color: var(--text); border: 2px solid var(--border); margin-top: 12px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+  /* QUESTION CARDS */
+  .q-header { margin-bottom: 24px; }
+  .q-session-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+  .badge-morning { background: var(--accent-light); color: #B45309; }
+  .badge-evening { background: var(--secondary-light); color: #0F766E; }
+  .q-title { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+  .q-student-name { font-size: 22px; font-weight: 900; margin-top: 2px; }
+
+  .question-card { background: white; border-radius: var(--radius); padding: 22px 20px; margin-bottom: 16px; box-shadow: var(--shadow); border: 2px solid transparent; transition: border-color 0.2s; }
+  .question-card.answered { border-color: var(--secondary); }
+  .q-num { font-size: 11px; font-weight: 700; color: var(--primary); letter-spacing: 0.1em; margin-bottom: 6px; }
+  .q-text { font-size: 16px; font-weight: 700; line-height: 1.5; margin-bottom: 16px; }
+  .q-axis { font-size: 11px; color: var(--text-muted); margin-bottom: 12px; font-weight: 500; }
+  .rotation-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; background: linear-gradient(135deg,#FF6B35,#FFD166); border-radius: 99px; font-size: 11px; font-weight: 700; color: white; margin-bottom: 8px; }
+
+  /* INPUTS */
+  .scale-row { display: flex; gap: 8px; justify-content: space-between; }
+  .scale-btn { flex:1; aspect-ratio:1; max-width:58px; border:2px solid var(--border); border-radius:var(--radius-sm); background:white; cursor:pointer; font-size:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:all 0.18s; padding:6px 4px; }
+  .scale-btn .scale-num { font-size:11px; font-weight:700; color:var(--text-muted); }
+  .scale-btn:hover { transform:scale(1.08); border-color:var(--primary); }
+  .scale-btn.selected { border-color:var(--primary); background:var(--primary-light); }
+  .scale-labels { display:flex; justify-content:space-between; margin-top:6px; font-size:10px; color:var(--text-muted); }
+
+  .yn-row { display:flex; gap:12px; }
+  .yn-btn { flex:1; padding:14px; border:2px solid var(--border); border-radius:var(--radius-sm); background:white; font-size:16px; font-weight:700; cursor:pointer; transition:all 0.18s; font-family:'Noto Sans KR',sans-serif; }
+  .yn-btn.yes.selected, .yn-btn.yes:hover { border-color:var(--secondary); background:var(--secondary-light); color:#0F766E; }
+  .yn-btn.no.selected, .yn-btn.no:hover { border-color:#F87171; background:#FEF2F2; color:#DC2626; }
+
+  .choice-grid { display:flex; flex-direction:column; gap:8px; }
+  .choice-btn { padding:13px 16px; border:2px solid var(--border); border-radius:var(--radius-sm); background:white; font-size:14px; font-weight:500; cursor:pointer; text-align:left; transition:all 0.18s; font-family:'Noto Sans KR',sans-serif; color:var(--text); display:flex; align-items:center; gap:10px; }
+  .choice-btn .choice-icon { font-size:20px; flex-shrink:0; }
+  .choice-btn:hover { border-color:var(--purple); background:var(--purple-light); }
+  .choice-btn.selected { border-color:var(--purple); background:var(--purple); color:white; }
+
+  .multi-hint { font-size:11px; color:var(--text-muted); margin-bottom:8px; font-weight:600; }
+
+  .sub-question { margin-top:12px; padding:14px; background:var(--accent-light); border-radius:var(--radius-sm); display:none; }
+  .sub-question.visible { display:block; }
+  .sub-q-text { font-size:13px; font-weight:700; margin-bottom:10px; }
+
+  .text-input { width:100%; padding:12px 14px; border:2px solid var(--border); border-radius:var(--radius-sm); font-size:15px; font-family:'Noto Sans KR',sans-serif; color:var(--text); outline:none; transition:border-color 0.2s; resize:none; background:white; }
+  .text-input:focus { border-color:var(--purple); }
+  .text-optional-hint { font-size:11px; color:var(--text-muted); font-weight:600; margin-bottom:6px; }
+
+  /* NAV */
+  .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:white; border-top:2px solid var(--border); padding:12px 20px; display:flex; gap:12px; z-index:200; }
+  .nav-back { flex:0 0 100px; padding:14px; border:2px solid var(--border); border-radius:var(--radius-sm); background:white; font-size:15px; font-weight:700; cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:var(--text-muted); }
+  .nav-next { flex:1; padding:14px; border:none; border-radius:var(--radius-sm); font-size:16px; font-weight:700; cursor:pointer; font-family:'Noto Sans KR',sans-serif; color:white; transition:all 0.2s; }
+  .nav-next.morning { background:linear-gradient(135deg,var(--accent),#FFB347); }
+  .nav-next.evening { background:linear-gradient(135deg,var(--secondary),#45B7AA); }
+  .nav-next:disabled { opacity:0.45; cursor:not-allowed; }
+
+  /* COMPLETE */
+  .complete-wrap { text-align:center; padding:60px 0 32px; }
+  .complete-emoji { font-size:90px; display:block; margin-bottom:20px; animation:pop 0.5s ease; }
+  @keyframes pop { 0%{transform:scale(0);} 70%{transform:scale(1.2);} 100%{transform:scale(1);} }
+  .complete-title { font-family:'Gaegu',cursive; font-size:32px; font-weight:700; margin-bottom:8px; }
+  .complete-sub { font-size:15px; color:var(--text-muted); line-height:1.7; }
+  .summary-card { background:white; border-radius:var(--radius); padding:20px; margin:24px 0; box-shadow:var(--shadow); }
+  .summary-row { display:flex; justify-content:space-between; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); font-size:14px; gap:12px; }
+  .summary-row:last-child { border-bottom:none; }
+  .summary-key { color:var(--text-muted); font-weight:500; flex-shrink:0; }
+  .summary-val { font-weight:700; text-align:right; }
+
+  .loading-overlay { position:fixed; inset:0; background:rgba(255,255,255,0.92); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:999; }
+  .loading-overlay.visible { display:flex; }
+  .spinner { width:50px; height:50px; border:5px solid var(--border); border-top-color:var(--primary); border-radius:50%; animation:spin 0.8s linear infinite; margin-bottom:16px; }
+  @keyframes spin { to{transform:rotate(360deg);} }
+
+  .toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--text); color:white; padding:12px 24px; border-radius:99px; font-size:14px; font-weight:600; opacity:0; transition:all 0.3s; z-index:999; white-space:nowrap; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:500; display:none; align-items:flex-end; }
+  .modal-overlay.visible { display:flex; }
+  .modal-sheet { background:white; border-radius:24px 24px 0 0; padding:28px 24px 40px; width:100%; max-height:80vh; overflow-y:auto; }
+  .modal-title { font-size:18px; font-weight:900; margin-bottom:20px; }
+  .modal-label { font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:8px; display:block; }
+  .modal-input { width:100%; padding:12px 16px; border:2px solid var(--border); border-radius:var(--radius-sm); font-size:15px; font-family:'Noto Sans KR',sans-serif; margin-bottom:16px; color:var(--text); outline:none; transition:border-color 0.2s; }
+  .modal-input:focus { border-color:var(--primary); }
+  .modal-hint { font-size:12px; color:var(--text-muted); line-height:1.6; margin-bottom:20px; background:var(--primary-light); padding:12px; border-radius:var(--radius-sm); }
+  .modal-hint code { background:rgba(0,0,0,0.08); padding:1px 5px; border-radius:4px; font-size:10px; }
+
+  @media (min-width:480px) { .screen { max-width:460px; margin:0 auto; } }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">🦊 Fox<span>LC</span></div>
+  <div class="header-date" id="headerDate"></div>
+  <button class="settings-btn" onclick="openSettings()">⚙️</button>
+</header>
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+</div>
+
+<!-- LANDING -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-hero">
+    <span class="hero-emoji">😊</span>
+    <h1 class="hero-title">오늘 기분은 어때요?</h1>
+    <p class="hero-sub">매일 잠깐씩 체크해요<br>나를 더 잘 알아가는 시간이에요 ✨</p>
+  </div>
+  <p class="section-label">📋 내 이름을 골라요</p>
+  <div class="name-dropdown-wrap">
+    <select class="name-select" id="nameSelect" onchange="selectName(this)">
+      <option value="">-- 이름을 선택하세요 --</option>
+    </select>
+  </div>
+  <p class="section-label">⏰ 지금은 언제인가요?</p>
+  <div class="session-cards">
+    <div class="session-card morning" onclick="selectSession('morning')" id="card-morning">
+      <span class="session-emoji">🌅</span>
+      <div class="session-label">입실 체크</div>
+      <div class="session-desc">센터에 도착했어요</div>
+    </div>
+    <div class="session-card evening" onclick="selectSession('evening')" id="card-evening">
+      <span class="session-emoji">🌙</span>
+      <div class="session-label">퇴실 체크</div>
+      <div class="session-desc">집에 가기 전이에요</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" id="startBtn" onclick="startSurvey()" disabled>체크 시작하기 →</button>
+</div>
+
+<!-- QUESTIONS -->
+<div id="screen-questions" class="screen">
+  <div class="q-header">
+    <div id="sessionBadge" class="q-session-badge badge-morning">🌅 입실 체크</div>
+    <div class="q-title">안녕하세요,</div>
+    <div class="q-student-name" id="studentNameDisplay"></div>
+  </div>
+  <div id="questionsContainer"></div>
+</div>
+
+<!-- COMPLETE -->
+<div id="screen-complete" class="screen">
+  <div class="complete-wrap">
+    <span class="complete-emoji" id="completeEmoji">🎉</span>
+    <h2 class="complete-title" id="completeTitle">잘했어요!</h2>
+    <p class="complete-sub" id="completeSub"></p>
+  </div>
+  <div class="summary-card" id="summaryCard"></div>
+  <button class="btn btn-primary" onclick="resetAll()" style="margin-top:8px">처음으로 돌아가기</button>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottomNav" style="display:none">
+  <button class="nav-back" id="navBack" onclick="prevPage()">← 이전</button>
+  <button class="nav-next morning" id="navNext" onclick="nextPage()">다음 →</button>
+</div>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div style="font-size:16px;font-weight:700;color:var(--text-muted)">저장 중이에요... 🦊</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SETTINGS -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-sheet">
+    <h3 class="modal-title">⚙️ 설정</h3>
+    <label class="modal-label">📋 학생 이름 목록 (쉼표로 구분)</label>
+    <input class="modal-input" id="namesInput" placeholder="예: 김민준, 이서연, 박도윤">
+    <label class="modal-label">🔗 Google Apps Script URL</label>
+    <input class="modal-input" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+    <div class="modal-hint">
+      📌 <strong>Google Sheets 연동 방법</strong><br><br>
+      1. <a href="https://script.google.com" target="_blank">script.google.com</a> → 새 프로젝트<br>
+      2. 아래 코드 붙여넣고 저장<br>
+      3. 배포 → 새 배포 → 웹 앱 → 액세스: <code>모든 사용자</code><br>
+      4. 배포 URL을 위 입력창에 붙여넣기<br><br>
+      <code style="display:block;padding:8px;background:rgba(0,0,0,0.06);border-radius:8px;font-size:10px;line-height:1.7;white-space:pre-wrap">function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+  var sheetName = data.session === 'morning' ? '입실' : '퇴실';
+  var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
+  if (sheet.getLastRow() === 0) sheet.appendRow(Object.keys(data));
+  sheet.appendRow(Object.values(data));
+  return ContentService.createTextOutput(
+    JSON.stringify({result:'ok'})
+  ).setMimeType(ContentService.MimeType.JSON);
+}</code>
+    </div>
+    <button class="btn btn-primary" onclick="saveSettings()">저장하기</button>
+    <button class="btn btn-secondary" onclick="closeSettings()">닫기</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY_NAMES  = 'foxlc_names';
+const STORAGE_KEY_SCRIPT = 'foxlc_script_url';
+
+const DEFAULT_NAMES = [
+  '강설현','고윤아','김민준','김소은','김승운','김예은','김윤성','김재이','김재윤',
+  '김제인','김태웅','김현서','김현우','김유진','서재현','성시윤','손아율','손태율',
+  '송서후','송예온','송지호','신연재','신유준','여소현','여승현','여창현','오엘리',
+  '오하성','유가영','이디아나','이시호','이윤호','이이린','이재이','이지오','조아인',
+  '조은혁','조유나','조윤재','조이서','조하은','최서하','최윤서','최윤재','최주원',
+  '박래승','박영찬','홍근준'
+];
+
+const ROTATION_QUESTIONS = [
+  '오늘 내가 가장 감사했던 순간은?',
+  '오늘 내가 용기를 낸 순간은?',
+  '오늘 내가 참은 순간은?',
+  '오늘 가장 기뻤던 일은?',
+  '오늘 내가 배운 한 가지는?'
+];
+
+/* ── QUESTIONS ── */
+const MORNING_QUESTIONS = [
+  {
+    id: 'axis1_emotion', axis: '축1 · 정서 안정 (①)',
+    text: '지금 내 마음은 어때요?', type: 'scale',
+    emojis: ['😢','😟','😐','😊','😄'],
+    labels: ['아주 힘들어요','아주 좋아요']
+  },
+  {
+    id: 'axis1_energy', axis: '축4 예측 (④)',
+    text: '오늘 내 에너지는 얼마나 있어요?', type: 'scale',
+    emojis: ['🪫','😴','🔋','⚡','🔥'],
+    labels: ['전혀 없어요','많이 넘쳐요']
+  },
+  {
+    id: 'axis1_anxiety', axis: '축1 조기 개입 신호 (①)',
+    text: '오늘 걱정되거나 불안한 일이 있나요?', type: 'yesno',
+    subQuestions: [
+      {
+        id: 'axis1_anxiety_level',
+        text: '① 걱정의 크기는 어느 정도인가요?', type: 'scale',
+        emojis: ['😌','🤔','😰','😨','😱'],
+        labels: ['조금','많이']
+      },
+      {
+        id: 'axis1_anxiety_reason',
+        text: '② 어떤 이유인지 간단히 적어볼까요?', type: 'text',
+        placeholder: '짧게 적어도 괜찮아요', optional: true
+      }
+    ]
+  },
+  {
+    id: 'axis2_goal', axis: '축2 목표 설정 (④+①②)',
+    text: '오늘 가장 집중하고 싶은 목표 하나를 골라보세요!', type: 'choice',
+    options: [
+      { icon: '🤝', text: '친구들과 사이좋게 지내기' },
+      { icon: '📚', text: '수업·활동에 집중해서 끝내기' },
+      { icon: '🧘', text: '감정을 잘 조절하기' },
+      { icon: '📋', text: '선생님 말씀을 잘 따르기' }
+    ]
+  },
+  {
+    id: 'axis1_difficulty', axis: '예방적 SEL 전략 (①②④⑤)',
+    text: '오늘 가장 어려울 것 같은 상황은 뭐예요?', type: 'choice',
+    options: [
+      { icon: '😤', text: '화가 날 때' },
+      { icon: '😵', text: '집중이 잘 안 될 때' },
+      { icon: '👥', text: '친구와 다툴 때' },
+      { icon: '😩', text: '해야 할 일을 미루고 싶을 때' },
+      { icon: '😊', text: '오늘은 괜찮아요' }
+    ]
+  },
+  {
+    id: 'axis1_coping', axis: '축1 자기관리 도구 (①, 2개까지)',
+    text: '기분이 안 좋을 때, 어떤 방법이 도움이 될까요?', type: 'multi', maxSelect: 2,
+    options: [
+      { icon: '🛋️', text: '잠시 쉬기' },
+      { icon: '💬', text: '내 감정을 말로 표현하기' },
+      { icon: '🙋', text: '선생님이나 친구에게 도움 요청하기' },
+      { icon: '🫁', text: '심호흡·스트레칭 하기' },
+      { icon: '🤫', text: '혼자 조용히 있기' }
+    ]
+  },
+  {
+    id: 'axis1_stop_intent', axis: '축1 충동 억제 의도 (①)',
+    text: '오늘 감정이 올라갈 때, "멈추고 다시 생각하기"를 해볼 건가요?', type: 'yesno'
+  },
+  {
+    id: 'axis3_relation_intent', axis: '축3 관계·공감 의도 (②+③)',
+    text: '오늘 친구들에게 어떤 좋은 태도를 보여줄까요?', type: 'choice',
+    options: [
+      { icon: '💛', text: '친구의 기분을 이해하고 공감하기' },
+      { icon: '👂', text: '친구의 말을 끝까지 듣기' },
+      { icon: '🔄', text: '차례를 지키며 함께 하기' },
+      { icon: '👋', text: '먼저 친절하게 다가가기' }
+    ]
+  }
+];
+
+const EVENING_QUESTIONS = [
+  {
+    id: 'axis1_emotion_change', axis: '축1 정서 변화 (①)',
+    text: '오늘 내 마음은 입실 때와 비교해서 어땠어요?', type: 'scale',
+    emojis: ['😢','😟','😐','😊','😄'],
+    labels: ['더 힘들었어요','훨씬 더 좋아졌어요']
+  },
+  {
+    id: 'axis2_goal_score', axis: '축2 목표 달성 (④)',
+    text: '오늘 세운 목표를 얼마나 잘 해냈나요?', type: 'scale',
+    emojis: ['😞','🤔','😐','😊','🎉'],
+    labels: ['전혀 못 했어요','아주 잘 했어요']
+  },
+  {
+    id: 'axis3_relation', axis: '축3 관계 (②)',
+    text: '오늘 친구들과의 관계는 어땠어요?', type: 'scale',
+    emojis: ['😤','😕','😐','😊','🥰'],
+    labels: ['별로 좋지 않았어요','아주 좋았어요']
+  },
+  {
+    id: 'axis3_prosocial', axis: '축3 친사회성 (③)',
+    text: '오늘 다른 사람을 위해 배려하거나 도와준 적이 있나요?', type: 'yesno',
+    subQuestions: [
+      {
+        id: 'axis3_prosocial_type',
+        text: '어떤 행동을 했어요? (복수 선택 가능)', type: 'multi', maxSelect: 5,
+        options: [
+          { icon: '🤲', text: '도와주기' },
+          { icon: '🤝', text: '양보하기' },
+          { icon: '👂', text: '친구 말 잘 들어주기' },
+          { icon: '💌', text: '사과하기' },
+          { icon: '📣', text: '격려하기' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'axis1_selfcontrol', axis: '축1 자기관리 행동 (①)',
+    text: '오늘 내 감정을 잘 조절한 적이 있나요?', type: 'yesno',
+    subQuestions: [
+      {
+        id: 'axis1_selfcontrol_type',
+        text: '어떤 방법을 썼어요? (복수 선택 가능)', type: 'multi', maxSelect: 5,
+        options: [
+          { icon: '🫁', text: '심호흡하기' },
+          { icon: '💬', text: '말로 표현하기' },
+          { icon: '✋', text: '멈추고 생각하기' },
+          { icon: '🙋', text: '도움 요청하기' },
+          { icon: '🚶', text: '잠시 자리 피하기' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'axis3_conflict', axis: '축3+4 갈등 빈도 (②⑤)',
+    text: '오늘 친구나 누군가와 갈등(다툼)이 있었나요?', type: 'yesno',
+    subQuestions: [
+      {
+        id: 'axis3_conflict_strategy',
+        text: '어떻게 해결했나요? (복수 선택 가능)', type: 'multi', maxSelect: 5,
+        options: [
+          { icon: '🗣️', text: '서로 대화하기' },
+          { icon: '📋', text: '규칙 다시 확인하기' },
+          { icon: '👩‍🏫', text: '선생님께 도움 요청하기' },
+          { icon: '🚶', text: '잠시 거리 두기' },
+          { icon: '💌', text: '사과하기' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'axis4_focus', axis: '축4 집중·참여 (④+⑤)',
+    text: '오늘 수업이나 활동에 얼마나 집중했나요?', type: 'scale',
+    emojis: ['😴','😕','😐','🙂','🤩'],
+    labels: ['전혀 못 했어요','아주 잘 했어요']
+  },
+  {
+    id: 'self_praise', axis: '💛 전체 역량 (자기효능감)',
+    text: '오늘 스스로 가장 자랑스러운 것은 뭐예요?', type: 'choice',
+    options: [
+      { icon: '😊', text: '친구에게 친절하게 했어요' },
+      { icon: '💪', text: '끝까지 집중했어요' },
+      { icon: '🧘', text: '감정을 잘 조절했어요' },
+      { icon: '🙋', text: '도움을 요청하거나 도와줬어요' },
+      { icon: '🔥', text: '포기하지 않고 계속 해봤어요' }
+    ]
+  },
+  {
+    id: 'next_action', axis: '🌟 전체 역량 (다음 행동 연결)',
+    text: '내일 다시 해보고 싶은 행동은 뭐예요?', type: 'choice',
+    options: [
+      { icon: '✋', text: '싫다고 말하면 멈추기' },
+      { icon: '🙋', text: '도움 요청하기' },
+      { icon: '⏰', text: '5분 더 집중해보기' },
+      { icon: '👋', text: '먼저 인사하거나 친절하게 하기' },
+      { icon: '💬', text: '감정을 말로 표현하기' }
+    ]
+  },
+  {
+    id: 'daily_rotation', axis: '🔥 Daily Rotation Question',
+    text: '', type: 'text',
+    placeholder: '짧게 적어도 괜찮아요',
+    isRotation: true, optional: false
+  }
+];
+
+/* ── STATE ── */
+let state = { studentName:'', session:'', currentPage:0, answers:{}, pages:[] };
+
+/* ── INIT ── */
+window.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  const days = ['일','월','화','수','목','금','토'];
+  document.getElementById('headerDate').textContent =
+    `${now.getMonth()+1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+
+  loadNames();
+
+  // Set rotation question for today (Mon=0 cycling through 5)
+  const rotIdx = ((now.getDay() + 6) % 7) % ROTATION_QUESTIONS.length;
+  const rotQ = EVENING_QUESTIONS.find(q => q.id === 'daily_rotation');
+  if (rotQ) rotQ.text = ROTATION_QUESTIONS[rotIdx];
+});
+
+function loadNames() {
+  const saved = localStorage.getItem(STORAGE_KEY_NAMES);
+  const names = saved ? saved.split(',').map(n=>n.trim()).filter(Boolean) : DEFAULT_NAMES;
+  const sel = document.getElementById('nameSelect');
+  sel.innerHTML = '<option value="">-- 이름을 선택하세요 --</option>';
+  [...names].sort((a,b)=>a.localeCompare(b,'ko')).forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name; opt.textContent = name;
+    sel.appendChild(opt);
+  });
+}
+
+function loadSettings() {
+  document.getElementById('scriptUrlInput').value = localStorage.getItem(STORAGE_KEY_SCRIPT) || '';
+  document.getElementById('namesInput').value = localStorage.getItem(STORAGE_KEY_NAMES) || '';
+}
+
+/* ── LANDING ── */
+function selectName(sel) {
+  state.studentName = sel.value;
+  sel.classList.toggle('chosen', !!sel.value);
+  checkReady();
+}
+
+function selectSession(session) {
+  state.session = session;
+  document.getElementById('card-morning').classList.toggle('selected', session==='morning');
+  document.getElementById('card-evening').classList.toggle('selected', session==='evening');
+  checkReady();
+}
+
+function checkReady() {
+  document.getElementById('startBtn').disabled = !(state.studentName && state.session);
+}
+
+/* ── SURVEY ── */
+function startSurvey() {
+  const qs = state.session === 'morning' ? MORNING_QUESTIONS : EVENING_QUESTIONS;
+  state.pages = buildPages(qs);
+  state.currentPage = 0;
+  state.answers = {};
+  renderPage();
+  showScreen('questions');
+  document.getElementById('bottomNav').style.display = 'flex';
+  updateNav();
+}
+
+function buildPages(questions) {
+  const pages = [];
+  for (let i = 0; i < questions.length; i += 2) pages.push(questions.slice(i, i+2));
+  return pages;
+}
+
+function renderPage() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+
+  const isMorning = state.session === 'morning';
+  const badge = document.getElementById('sessionBadge');
+  badge.className = 'q-session-badge ' + (isMorning ? 'badge-morning' : 'badge-evening');
+  badge.textContent = isMorning ? '🌅 입실 체크' : '🌙 퇴실 체크';
+  document.getElementById('navNext').className = 'nav-next ' + (isMorning ? 'morning' : 'evening');
+  document.getElementById('studentNameDisplay').textContent = state.studentName + ' 학생';
+
+  const flatTotal = state.pages.reduce((a,p)=>a+p.length, 0);
+  let gIdx = state.pages.slice(0, state.currentPage).reduce((a,p)=>a+p.length, 0);
+
+  state.pages[state.currentPage].forEach(q => {
+    gIdx++;
+    container.appendChild(buildCard(q, gIdx, flatTotal));
+  });
+
+  updateProgress();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function buildCard(q, gIdx, total) {
+  const card = document.createElement('div');
+  card.className = 'question-card' + (isAnswered(q) ? ' answered' : '');
+  card.id = 'qcard-' + q.id;
+
+  let html = '';
+  if (q.isRotation) html += '<div class="rotation-badge">🔥 오늘의 특별 질문</div>';
+  html += `<div class="q-num">Q${gIdx} / ${total}</div>
+           <div class="q-text">${q.text}</div>
+           <div class="q-axis">${q.axis}</div>
+           <div id="qinput-${q.id}"></div>`;
+
+  (q.subQuestions||[]).forEach(sub => {
+    const vis = state.answers[q.id] === 'yes' ? 'visible' : '';
+    html += `<div class="sub-question ${vis}" id="sub-${q.id}-${sub.id}">
+               <div class="sub-q-text">${sub.text}</div>
+               <div id="subinput-${sub.id}"></div>
+             </div>`;
+  });
+
+  card.innerHTML = html;
+
+  renderInput(q, card.querySelector('#qinput-'+q.id), false);
+  (q.subQuestions||[]).forEach(sub => {
+    renderInput(sub, card.querySelector('#subinput-'+sub.id), true, q.id);
+  });
+
+  return card;
+}
+
+function isAnswered(q) {
+  if (q.optional) return true;
+  if (q.type === 'text') return true; // text never blocks
+  if (q.type === 'multi') return Array.isArray(state.answers[q.id]) && state.answers[q.id].length > 0;
+  return state.answers[q.id] !== undefined && state.answers[q.id] !== '';
+}
+
+/* ── RENDER INPUTS ── */
+function renderInput(q, zone, isSub, parentId) {
+  if (!zone) return;
+
+  if (q.type === 'scale') {
+    const row = document.createElement('div');
+    row.className = 'scale-row';
+    for (let i = 1; i <= 5; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'scale-btn' + (state.answers[q.id]===i ? ' selected' : '');
+      btn.innerHTML = `<span>${q.emojis[i-1]}</span><span class="scale-num">${i}</span>`;
+      btn.onclick = () => {
+        setAns(q.id, i);
+        zone.querySelectorAll('.scale-btn').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+        if (!isSub) markAnswered(parentId||q.id);
+      };
+      row.appendChild(btn);
+    }
+    const lbl = document.createElement('div');
+    lbl.className = 'scale-labels';
+    lbl.innerHTML = `<span>${q.labels[0]}</span><span>${q.labels[1]}</span>`;
+    zone.appendChild(row);
+    zone.appendChild(lbl);
+
+  } else if (q.type === 'yesno') {
+    const row = document.createElement('div');
+    row.className = 'yn-row';
+    ['yes','no'].forEach(val => {
+      const btn = document.createElement('button');
+      btn.className = 'yn-btn '+val+(state.answers[q.id]===val?' selected':'');
+      btn.textContent = val==='yes' ? '✅  예' : '❌  아니요';
+      btn.onclick = () => {
+        setAns(q.id, val);
+        row.querySelectorAll('.yn-btn').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+        markAnswered(q.id);
+        (q.subQuestions||[]).forEach(sub => {
+          const el = document.getElementById(`sub-${q.id}-${sub.id}`);
+          if (el) el.classList.toggle('visible', val==='yes');
+        });
+      };
+      row.appendChild(btn);
+    });
+    zone.appendChild(row);
+
+  } else if (q.type === 'choice') {
+    const grid = document.createElement('div');
+    grid.className = 'choice-grid';
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn'+(state.answers[q.id]===opt.text?' selected':'');
+      btn.innerHTML = `<span class="choice-icon">${opt.icon}</span>${opt.text}`;
+      btn.onclick = () => {
+        setAns(q.id, opt.text);
+        grid.querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+        if (!isSub) markAnswered(parentId||q.id);
+      };
+      grid.appendChild(btn);
+    });
+    zone.appendChild(grid);
+
+  } else if (q.type === 'multi') {
+    const hint = document.createElement('div');
+    hint.className = 'multi-hint';
+    hint.textContent = q.maxSelect < q.options.length
+      ? `최대 ${q.maxSelect}개까지 선택할 수 있어요`
+      : '해당하는 것을 모두 선택하세요';
+    zone.appendChild(hint);
+
+    const grid = document.createElement('div');
+    grid.className = 'choice-grid';
+    const getCurrent = () => Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      const sel = getCurrent().includes(opt.text);
+      btn.className = 'choice-btn'+(sel?' selected':'');
+      btn.innerHTML = `<span class="choice-icon">${opt.icon}</span>${opt.text}`;
+      btn.onclick = () => {
+        let arr = [...getCurrent()];
+        if (arr.includes(opt.text)) {
+          arr = arr.filter(v=>v!==opt.text);
+          btn.classList.remove('selected');
+        } else {
+          if (q.maxSelect && arr.length >= q.maxSelect) {
+            showToast(`최대 ${q.maxSelect}개까지만 선택할 수 있어요!`);
+            return;
+          }
+          arr.push(opt.text);
+          btn.classList.add('selected');
+        }
+        setAns(q.id, arr);
+        if (!isSub) markAnswered(parentId||q.id);
+      };
+      grid.appendChild(btn);
+    });
+    zone.appendChild(grid);
+
+  } else if (q.type === 'text') {
+    if (q.optional) {
+      const hint = document.createElement('div');
+      hint.className = 'text-optional-hint';
+      hint.textContent = '✏️ 선택 사항 — 쓰고 싶은 것만 적어요';
+      zone.appendChild(hint);
+    }
+    const ta = document.createElement('textarea');
+    ta.className = 'text-input';
+    ta.rows = 2;
+    ta.placeholder = q.placeholder || '';
+    ta.value = state.answers[q.id] || '';
+    ta.oninput = () => { setAns(q.id, ta.value); if (!isSub) markAnswered(parentId||q.id); };
+    zone.appendChild(ta);
+  }
+}
+
+function setAns(id, val) { state.answers[id] = val; }
+function markAnswered(qId) {
+  const c = document.getElementById('qcard-'+qId);
+  if (c) c.classList.add('answered');
+}
+
+/* ── NAV ── */
+function updateProgress() {
+  document.getElementById('progressFill').style.width =
+    Math.round((state.currentPage/state.pages.length)*100) + '%';
+}
+
+function updateNav() {
+  document.getElementById('navBack').style.visibility = state.currentPage===0 ? 'hidden' : 'visible';
+  const isLast = state.currentPage === state.pages.length-1;
+  document.getElementById('navNext').textContent = isLast ? '제출하기 🎉' : '다음 →';
+}
+
+function nextPage() {
+  const unanswered = state.pages[state.currentPage].filter(q => !isAnswered(q));
+  if (unanswered.length > 0) { showToast('모든 질문에 답해줘야 해요! 😊'); return; }
+  if (state.currentPage === state.pages.length-1) { submitSurvey(); return; }
+  state.currentPage++;
+  renderPage();
+  updateNav();
+}
+
+function prevPage() {
+  if (state.currentPage===0) return;
+  state.currentPage--;
+  renderPage();
+  updateNav();
+}
+
+/* ── SUBMIT ── */
+async function submitSurvey() {
+  const now = new Date();
+  const payload = {
+    timestamp: now.toISOString(),
+    date: `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`,
+    time: `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+    student_name: state.studentName,
+    session: state.session
+  };
+  Object.entries(state.answers).forEach(([k,v]) => {
+    payload[k] = Array.isArray(v) ? v.join(' / ') : v;
+  });
+
+  const scriptUrl = localStorage.getItem(STORAGE_KEY_SCRIPT);
+  document.getElementById('progressFill').style.width = '100%';
+
+  if (!scriptUrl) { showComplete(payload, false); return; }
+
+  document.getElementById('loadingOverlay').classList.add('visible');
+  document.getElementById('bottomNav').style.display = 'none';
+
+  try {
+    await fetch(scriptUrl, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    showComplete(payload, true);
+  } catch(err) {
+    showComplete(payload, false);
+  } finally {
+    document.getElementById('loadingOverlay').classList.remove('visible');
+  }
+}
+
+function showComplete(payload, saved) {
+  const isMorning = payload.session === 'morning';
+  document.getElementById('completeEmoji').textContent = isMorning ? '🌟' : '🎉';
+  document.getElementById('completeTitle').textContent = isMorning ? '좋은 하루 보내요!' : '오늘도 고생했어요!';
+  document.getElementById('completeSub').innerHTML = saved
+    ? '솔직하게 체크해줘서 고마워요! 📊<br>선생님한테 잘 전달됐어요 ✅'
+    : '체크 완료! 잘 했어요 😊<br><small style="color:#9CA3AF">(설정에서 연결하면 자동 저장돼요)</small>';
+
+  const labels = {
+    date:'📅 날짜', time:'🕐 시간', student_name:'👤 이름',
+    axis1_emotion:'😊 마음 점수', axis1_energy:'⚡ 에너지',
+    axis1_emotion_change:'😊 마음 변화', axis2_goal:'🎯 오늘 목표',
+    axis2_goal_score:'✅ 목표 달성', axis3_relation:'🤝 관계',
+    axis4_focus:'📚 집중도', self_praise:'💛 자기 칭찬',
+    next_action:'🌟 내일 다짐', daily_rotation:'🔥 오늘의 질문'
+  };
+  const keys = isMorning
+    ? ['date','time','student_name','axis1_emotion','axis1_energy','axis2_goal']
+    : ['date','time','student_name','axis1_emotion_change','axis2_goal_score','axis3_relation','axis4_focus','self_praise','daily_rotation'];
+
+  document.getElementById('summaryCard').innerHTML = keys
+    .filter(k => payload[k]!==undefined && payload[k]!=='')
+    .map(k=>`<div class="summary-row">
+      <span class="summary-key">${labels[k]||k}</span>
+      <span class="summary-val">${payload[k]}</span>
+    </div>`).join('');
+
+  showScreen('complete');
+  document.getElementById('bottomNav').style.display = 'none';
+}
+
+/* ── UTILS ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+
+function resetAll() {
+  state = { studentName:'', session:'', currentPage:0, answers:{}, pages:[] };
+  const sel = document.getElementById('nameSelect');
+  sel.value=''; sel.classList.remove('chosen');
+  document.getElementById('card-morning').classList.remove('selected');
+  document.getElementById('card-evening').classList.remove('selected');
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('bottomNav').style.display = 'none';
+  showScreen('landing');
+  window.scrollTo({top:0});
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function openSettings() { loadSettings(); document.getElementById('settingsModal').classList.add('visible'); }
+function closeSettings() { document.getElementById('settingsModal').classList.remove('visible'); }
+function saveSettings() {
+  const names = document.getElementById('namesInput').value.trim();
+  const url   = document.getElementById('scriptUrlInput').value.trim();
+  if (names) localStorage.setItem(STORAGE_KEY_NAMES, names);
+  if (url)   localStorage.setItem(STORAGE_KEY_SCRIPT, url);
+  loadNames(); closeSettings(); showToast('설정이 저장됐어요 ✅');
+}
+document.getElementById('settingsModal').addEventListener('click', function(e) {
+  if (e.target===this) closeSettings();
+});
+</script>
+</body>
+</html>
